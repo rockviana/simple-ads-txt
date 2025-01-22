@@ -1,0 +1,11 @@
+# WordPress
+*.log
+
+# Diversos
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+.phpunit.result.cache
