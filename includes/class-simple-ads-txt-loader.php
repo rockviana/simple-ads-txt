@@ -40,12 +40,7 @@ class Simple_Ads_Txt_Loader {
 
     private function define_public_hooks() {
         $this->public = new Simple_Ads_Txt_Public();
-        
-        // Intercepta requisições para ads.txt
-        $this->add_action('init', $this->public, 'handle_ads_txt_request');
-        
-        // Adiciona rewrite rules
-        $this->add_action('init', $this->public, 'add_rewrite_rules');
+        // O método maybe_serve_ads_txt já é registrado no construtor da classe
     }
 
     public function add_action($hook, $component, $callback, $priority = 10, $accepted_args = 1) {

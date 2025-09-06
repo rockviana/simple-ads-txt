@@ -24,15 +24,34 @@ define('SIMPLE_ADS_TXT_VERSION', '1.0.0');
 define('SIMPLE_ADS_TXT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SIMPLE_ADS_TXT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
-// Carrega o autoloader
-require_once SIMPLE_ADS_TXT_PLUGIN_DIR . 'includes/class-simple-ads-txt-loader.php';
+// Carrega as classes necessárias
+require_once SIMPLE_ADS_TXT_PLUGIN_DIR . 'admin/class-simple-ads-txt-admin.php';
+require_once SIMPLE_ADS_TXT_PLUGIN_DIR . 'public/class-simple-ads-txt-public.php';
 
-// Inicializa o plugin
-function simple_ads_txt_init() {
-    $plugin = new Simple_Ads_Txt_Loader();
-    $plugin->run();
+// Inicializa o admin
+function simple_ads_txt_init_admin() {
+    $admin = new Simple_Ads_Txt_Admin();
+    
+    // Adiciona menu no painel administrativo
+    add_action('admin_menu', array($admin, 'add_plugin_menu'));
+    
+    // Registra configurações
+    add_action('admin_init', array($admin, 'register_settings'));
+    
+    // Adiciona links de ação no painel de plugins
+    add_filter('plugin_action_links_' . plugin_basename(__FILE__), array($admin, 'add_action_links'), 10, 2);
+    
+    // Carrega assets do admin
+    add_action('admin_enqueue_scripts', array($admin, 'enqueue_styles'));
+    add_action('admin_enqueue_scripts', array($admin, 'enqueue_scripts'));
 }
-add_action('plugins_loaded', 'simple_ads_txt_init');
+add_action('init', 'simple_ads_txt_init_admin');
+
+// Inicializa o public
+function simple_ads_txt_init_public() {
+    $public = new Simple_Ads_Txt_Public();
+}
+add_action('init', 'simple_ads_txt_init_public');
 
 // Ativação do plugin
 register_activation_hook(__FILE__, 'simple_ads_txt_activate');

@@ -7,19 +7,23 @@ class Simple_Ads_Txt_Public {
     public function __construct() {
         $this->plugin_name = 'simple-ads-txt';
         $this->version = SIMPLE_ADS_TXT_VERSION;
+        
+        // Adiciona o hook para servir o arquivo
+        add_action('parse_request', array($this, 'maybe_serve_ads_txt'));
     }
 
-    public function add_rewrite_rules() {
-        add_rewrite_rule('^ads\.txt$', 'index.php?simple_ads_txt=1', 'top');
-        add_rewrite_tag('%simple_ads_txt%', '1');
-    }
-
-    public function handle_ads_txt_request() {
-        if (!get_query_var('simple_ads_txt')) {
+    public function maybe_serve_ads_txt() {
+        // Verifica se é uma requisição para ads.txt
+        if (!isset($_SERVER['REQUEST_URI'])) {
             return;
         }
 
-        $options = get_option('simple_ads_txt_options');
+        $request_uri = trim($_SERVER['REQUEST_URI'], '/');
+        if ($request_uri !== 'ads.txt') {
+            return;
+        }
+
+        $options = get_option('simple_ads_txt_options', array());
 
         // Verifica se devemos usar o arquivo físico
         if (!empty($options['use_file'])) {
@@ -71,10 +75,5 @@ class Simple_Ads_Txt_Public {
         }
         
         return $content;
-    }
-
-    public function flush_rewrite_rules() {
-        $this->add_rewrite_rules();
-        flush_rewrite_rules();
     }
 }
